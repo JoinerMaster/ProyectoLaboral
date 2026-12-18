@@ -21,6 +21,7 @@ export default function NewTask({ onSave, onCancel }: Props) {
   const [priority, setPriority] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState('');
+  const isFormValid = title.trim() !== '' && priority !== '';
 
   const showAlert = (message: string) => {
     setModalMessage(message);
@@ -28,21 +29,6 @@ export default function NewTask({ onSave, onCancel }: Props) {
   };
 
   const saveTask = () => {
-    if (title.trim() === '') {
-      showAlert('Escribe el nombre de la tarea.');
-      return;
-    }
-
-    if (description.trim() === '') {
-      showAlert('Escribe la descripción de la tarea.');
-      return;
-    }
-
-    if (priority.trim() === '') {
-      showAlert('Seleccione el tipo de prioridad.');
-      return;
-    }
-
     onSave({
       id: Date.now().toString(),
       title: title.trim(),
@@ -67,7 +53,7 @@ export default function NewTask({ onSave, onCancel }: Props) {
         onChangeText={setTitle}
       />
 
-      <Text style={styles.subtitle}>Descripción</Text>
+      <Text style={styles.subtitle}>Descripción (Opcional)</Text>
 
       <TextInput
         style={[styles.input, styles.textArea]}
@@ -114,8 +100,12 @@ export default function NewTask({ onSave, onCancel }: Props) {
       </View>
 
       <TouchableOpacity
-        style={styles.saveButton}
+        style={[
+          styles.saveButton,
+          !isFormValid && styles.disabledButton,
+        ]}
         onPress={saveTask}
+        disabled={!isFormValid}
       >
         <Text style={styles.saveButtonText}>
           Guardar tarea
@@ -305,5 +295,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+
+  disabledButton: {
+    backgroundColor: '#BDBDBD',
   },
 });

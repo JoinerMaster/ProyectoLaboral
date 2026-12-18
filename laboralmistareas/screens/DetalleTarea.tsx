@@ -14,15 +14,21 @@ type Props = {
   tarea: Tarea;
   onMarcarCompletada: () => void;
   onEliminar: () => void;
+  onBack: () => void;
 };
 
-export default function DetalleTarea({ tarea, onMarcarCompletada, onEliminar,
-}: Props) {
+export default function DetalleTarea({ tarea, onMarcarCompletada, onEliminar, onBack }: Props) {
   const [modalVisible, setModalVisible] = useState(false);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.mainTitle}>Detalle</Text>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={onBack}>
+          <Text style={styles.backButton}>←</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.mainTitle}>Detalle</Text>
+      </View>
 
       <Text style={styles.taskTitle}>
         {tarea.title}
@@ -106,7 +112,7 @@ export default function DetalleTarea({ tarea, onMarcarCompletada, onEliminar,
           </View>
         </View>
       </Modal>
-    </View>
+    </View >
   );
 }
 
@@ -122,7 +128,6 @@ const styles = StyleSheet.create({
     fontSize: 40,
     fontWeight: 'bold',
     color: '#111827',
-    marginBottom: 18,
   },
 
   taskTitle: {
@@ -238,11 +243,23 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 17,
   },
-  
+
   confirmButton: {
     backgroundColor: '#e82c2c',
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 10,
+  },
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 18,
+  },
+
+  backButton: {
+    fontSize: 32,
+    color: '#111827',
+    marginRight: 15,
   },
 });

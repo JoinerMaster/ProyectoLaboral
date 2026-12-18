@@ -1,4 +1,5 @@
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View, Modal, Pressable } from 'react-native';
 
 type Task = {
   id: string;
@@ -12,13 +13,59 @@ type Props = {
   tasks: Task[];
   onNewTask: () => void;
   onViewDetails: (task: Task) => void;
+  onOpenHistory: () => void;
 };
 
-export default function TaskList({ tasks, onNewTask, onViewDetails }: Props) {
+export default function TaskList({ tasks, onNewTask, onViewDetails, onOpenHistory }: Props) {
+  const [isDrawerVisible, setIsDrawerVisible] = useState(false);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Mis Tareas</Text>
+
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => setIsDrawerVisible(true)}>
+          <Text style={styles.menuButton}>☰</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.title}>Mis Tareas</Text>
+      </View>
+
+      <Modal
+        visible={isDrawerVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setIsDrawerVisible(false)}
+      >
+        <View style={styles.drawerOverlay}>
+
+          <View style={styles.drawerPanel}>
+            <View style={styles.drawerHeader}>
+              <Text style={styles.drawerTitle}>Configuración</Text>
+
+              <Pressable onPress={() => setIsDrawerVisible(false)}>
+                <Text style={styles.drawerClose}>←</Text>
+              </Pressable>
+            </View>
+
+            <Pressable
+              style={styles.drawerOption}
+              onPress={() => {
+                setIsDrawerVisible(false);
+                onOpenHistory();
+              }}
+            >
+              <Text style={styles.drawerIcon}>◷</Text>
+              <Text style={styles.drawerOptionText}>Historial</Text>
+            </Pressable>
+          </View>
+
+          <Pressable
+            style={styles.drawerBackdrop}
+            onPress={() => setIsDrawerVisible(false)}
+          />
+
+        </View>
+      </Modal>
 
       <Text style={styles.taskCount}>Cantidad de tareas: {tasks.length}</Text>
 
@@ -49,6 +96,18 @@ export default function TaskList({ tasks, onNewTask, onViewDetails }: Props) {
 }
 
 const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+
+  menuButton: {
+    fontSize: 28,
+    marginRight: 15,
+    fontWeight: 'bold',
+  },
+
   container: {
     flex: 1,
     backgroundColor: '#fff',
@@ -98,4 +157,54 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
+  drawerOverlay: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+
+  drawerPanel: {
+    width: 280,
+    backgroundColor: '#fff',
+    padding: 20,
+    paddingTop: 60,
+  },
+
+  drawerHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+
+  drawerClose: {
+    fontSize: 24,
+    color: '#666',
+  },
+
+  drawerIcon: {
+    fontSize: 40,
+    marginRight: 12,
+  },
+
+  drawerTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+
+  drawerOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 15,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+  },
+
+  drawerOptionText: {
+    fontSize: 20,
+  },
+
+  drawerBackdrop: {
+    flex: 1,
+  },
 });
